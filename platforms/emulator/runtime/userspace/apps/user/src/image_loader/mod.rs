@@ -27,6 +27,9 @@ use caliptra_mcu_config_emulator::flash::{
     PartitionTable, StandAloneChecksumCalculator, IMAGE_A_PARTITION, IMAGE_B_PARTITION,
     PARTITION_TABLE,
 };
+use caliptra_mcu_config_emulator::{
+    EMULATOR_CALIPTRA_AXI_STAGING_SRAM_OFFSET, EMULATOR_MEMORY_MAP,
+};
 #[allow(unused)]
 use caliptra_mcu_libapi_emulated_caliptra::image_loading::flash_boot_cfg::FlashBootConfig;
 use caliptra_mcu_libsyscall_caliptra::dma::{AXIAddr, DMAMapping};
@@ -870,9 +873,13 @@ fn validate_reference_image_load_range(
     external_sram: Range<AXIAddr>,
 ) -> Result<(), ErrorCode> {
     const MCI_BASE: u64 = caliptra_mcu_config_fpga::FPGA_MEMORY_MAP.mci_offset as u64;
+    let mbox_sram = |offset: u32| {
+        let start = MCI_BASE + u64::from(offset);
+        start..start + u64::from(caliptra_mcu_config::MCI_MBOX_SRAM_SIZE)
+    };
     let regions = [
-        MCI_BASE + 0x40_0000..MCI_BASE + 0x60_0000,
-        MCI_BASE + 0x80_0000..MCI_BASE + 0xa0_0000,
+        mbox_sram(caliptra_mcu_config::MCI_MBOX_0_OFFSET),
+        mbox_sram(caliptra_mcu_config::MCI_MBOX_1_OFFSET),
         external_sram,
     ];
     if !range.is_empty()
@@ -893,22 +900,24 @@ impl DMAMapping for EmulatedDMAMap {
     }
 
     fn cptra_axi_to_mcu_axi(&self, addr: AXIAddr) -> Result<AXIAddr, ErrorCode> {
-        // Caliptra's External Test SRAM at 0x8000_0000 maps to
-        // the MCU's External SRAM at 0xB00C_0000 (same backing store via events).
-        const CPTRA_EXT_SRAM_BASE: u64 = 0x8000_0000;
-        const CPTRA_EXT_SRAM_SIZE: u64 = 0x0010_0000; // 1MB
-        const MCU_EXT_SRAM_BASE: u64 = 0xB00C_0000;
-        if (CPTRA_EXT_SRAM_BASE..CPTRA_EXT_SRAM_BASE + CPTRA_EXT_SRAM_SIZE).contains(&addr) {
-            Ok(MCU_EXT_SRAM_BASE + (addr - CPTRA_EXT_SRAM_BASE))
+        // Caliptra's External Test SRAM maps to the MCU's External SRAM
+        // (same backing store via events).
+        const MCU_EXT_SRAM_BASE: u64 = EMULATOR_MEMORY_MAP.staging_sram_offset as u64;
+        if CPTRA_EXT_SRAM.contains(&addr) {
+            Ok(MCU_EXT_SRAM_BASE + (addr - CPTRA_EXT_SRAM.start))
         } else {
             Ok(addr)
         }
     }
 
     fn validate_image_load_range(&self, range: Range<AXIAddr>) -> Result<(), ErrorCode> {
-        validate_reference_image_load_range(range, 0x8000_0000..0x8010_0000)
+        validate_reference_image_load_range(range, CPTRA_EXT_SRAM)
     }
 }
+
+/// Caliptra's External Test SRAM in the emulator.
+const CPTRA_EXT_SRAM: Range<AXIAddr> = EMULATOR_CALIPTRA_AXI_STAGING_SRAM_OFFSET
+    ..EMULATOR_CALIPTRA_AXI_STAGING_SRAM_OFFSET + EMULATOR_MEMORY_MAP.staging_sram_size as u64;
 
 #[allow(dead_code)]
 pub static EMULATED_DMA_MAPPING: EmulatedDMAMap = EmulatedDMAMap {};

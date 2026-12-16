@@ -13,6 +13,7 @@ Abstract:
 --*/
 
 use caliptra_emu_cpu::{CpuArgs, CpuOrgArgs};
+use caliptra_mcu_config_emulator::EMULATOR_MEMORY_MAP;
 use caliptra_mcu_network_config::{DEFAULT_NETWORK_MEMORY_MAP, NETWORK_BOOT_ROM_SIZE};
 
 pub const DEFAULT_CPU_ARGS: CpuArgs = CpuArgs {
@@ -21,18 +22,19 @@ pub const DEFAULT_CPU_ARGS: CpuArgs = CpuArgs {
         rom_size: ROM_SIZE,
         iccm: RAM_ORG,
         iccm_size: RAM_SIZE,
-        dccm: 0x5000_0000,
-        dccm_size: 256 * 1024,
+        dccm: ROM_DEDICATED_RAM_ORG,
+        dccm_size: ROM_DEDICATED_RAM_SIZE,
         reset_vector: ROM_ORG,
     },
 };
 
-pub const RAM_ORG: u32 = 0x4000_0000;
-pub const RAM_SIZE: u32 = 1024 * 1024;
-pub const ROM_ORG: u32 = 0x8000_0000;
-pub const ROM_SIZE: u32 = 64 * 1024;
+pub const RAM_ORG: u32 = EMULATOR_MEMORY_MAP.sram_offset;
+pub const RAM_SIZE: u32 = EMULATOR_MEMORY_MAP.sram_size;
+pub const ROM_ORG: u32 = EMULATOR_MEMORY_MAP.rom_offset;
+pub const ROM_SIZE: u32 = EMULATOR_MEMORY_MAP.rom_size;
 pub const EXTERNAL_TEST_SRAM_SIZE: u32 = 1024 * 1024;
-pub const ROM_DEDICATED_RAM_ORG: u32 = 0x5000_0000;
+pub const ROM_DEDICATED_RAM_ORG: u32 = EMULATOR_MEMORY_MAP.dccm_offset;
+/// Larger than the DCCM that `EMULATOR_MEMORY_MAP` declares.
 pub const ROM_DEDICATED_RAM_SIZE: u32 = 256 * 1024;
 pub const MCU_MAILBOX0_SRAM_SIZE: u32 = 2 * 1024 * 1024;
 pub const MCU_MAILBOX1_SRAM_SIZE: u32 = 2 * 1024 * 1024;

@@ -232,7 +232,8 @@ pub extern "C" fn rom_entry() -> ! {
         caliptra_mcu_romtime::set_exiter(&mut EMULATOR_EXITER);
     }
 
-    const EMULATOR_DOT_FLASH_ADDR: *mut u8 = 0x8100_0000 as *mut u8;
+    const EMULATOR_DOT_FLASH_ADDR: *mut u8 =
+        caliptra_mcu_config_emulator::EMULATOR_DOT_FLASH_OFFSET as *mut u8;
     #[cfg(all(hw_rev = "latest", feature = "test-lpcip-usb-enumeration"))]
     if cfg!(feature = "test-lpcip-usb-enumeration") {
         crate::usb::enumeration_test();
@@ -1023,8 +1024,9 @@ fn exit_rom() -> ! {
             li x29, 0; li x30, 0; li x31, 0;
 
             // jump to runtime
-            li a3, 0x40000000
+            li a3, {runtime}
             jr a3",
+                runtime = const caliptra_mcu_config_emulator::EMULATOR_MEMORY_MAP.sram_offset,
                 options(noreturn),
         }
     }

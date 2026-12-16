@@ -32,6 +32,10 @@ const CORE: &str = "b99535ded32492d6c23bbc56f95e787a1e275b59";
 const ROMS: [(&str, &str); 1] = [("rom-sdk-2.1.0", "da451221542758758f1c4ce35efbe48da9935dd8")];
 const RUNTIMES: [&str; 3] = ["rt-sdk-2.1.0", "rt-sdk-2.1.1", "main-2.1"];
 const PLDM_TID: u8 = 1;
+/// AXI address of the SRAM of MCU mailbox 1, where SoC images are loaded.
+const SOC_MAILBOX1_BASE: u32 = caliptra_mcu_config_emulator::EMULATOR_CALIPTRA_AXI_MCI_OFFSET
+    as u32
+    + caliptra_mcu_config::MCI_MBOX_1_OFFSET;
 
 fn runtime_source(label: &str) -> Result<String> {
     Ok(match label {
@@ -868,7 +872,6 @@ fn read_memory_mmio(
     address: u32,
     length: usize,
 ) -> Result<Vec<u8>> {
-    const SOC_MAILBOX1_BASE: u32 = 0xa880_0000;
     let map = &caliptra_mcu_config_emulator::EMULATOR_MEMORY_MAP;
     let end = u64::from(address)
         .checked_add(u64::try_from(length)?)

@@ -183,11 +183,10 @@ pub fn build_emulator_with_feature(feature: &str) -> Result<Option<PathBuf>> {
 }
 
 /// MCU MBOX SRAM1 offset from MCI base.
-/// Matches caliptra_mcu_mbox_driver::MCU_MBOX1_SRAM_OFFSET (0x80_0000).
-const MCU_MBOX_SRAM1_OFFSET: u64 = 0x80_0000;
+const MCU_MBOX_SRAM1_OFFSET: u64 = caliptra_mcu_config::MCI_MBOX_1_OFFSET as u64;
 
 /// MCU SRAM offset from MCI base.
-const MCU_SRAM_OFFSET: u64 = 0xC0_0000;
+const MCU_SRAM_OFFSET: u64 = caliptra_mcu_config::MCI_MCU_SRAM_OFFSET as u64;
 
 const ATTESTATION_SOC_FW_ID: u32 = 0x2000;
 const ATTESTATION_SOC_FW_ID_2: u32 = 0x2001;

@@ -5,6 +5,7 @@ use caliptra_emu_periph::dma::axi_root_bus::AxiRootBus;
 use caliptra_emu_types::RvSize;
 use caliptra_mcu_emulator_periph::LpcipUsbHostController;
 use caliptra_mcu_hw_model::{InitParams, McuHwModel, ModelEmulated};
+use caliptra_mcu_registers_generated::usb_combo::USB_COMBO_ADDR;
 
 fn model() -> ModelEmulated {
     // Minimal MCU firmware configures the shared SETUP mirror and connection.
@@ -126,7 +127,7 @@ fn test_lpcip_recovery_caliptra_axi_streams_beyond_fifo_depth() {
     assert_eq!(
         model
             .mcu_bus_for_test()
-            .read(RvSize::Word, 0x2000_0a04)
+            .read(RvSize::Word, USB_COMBO_ADDR + 0xa04)
             .unwrap(),
         5
     );
@@ -164,7 +165,7 @@ fn test_lpcip_recovery_caliptra_register_events_use_the_usb_aperture() {
     assert_eq!(
         model
             .mcu_bus_for_test()
-            .read(RvSize::Word, 0x2000_0840)
+            .read(RvSize::Word, USB_COMBO_ADDR + 0x840)
             .unwrap(),
         0x21
     );

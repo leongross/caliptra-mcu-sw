@@ -236,7 +236,8 @@ mod external_memory {
     use crate::image_loader::EMULATED_DMA_MAPPING;
 
     const DMA_TRANSFER_SIZE: usize = 512;
-    const DEVICE_EXTERNAL_SRAM_BASE: u64 = 0xB00C0000;
+    const DEVICE_EXTERNAL_SRAM_BASE: u64 =
+        caliptra_mcu_config_emulator::EMULATOR_MEMORY_MAP.staging_sram_offset as u64;
 
     pub static STAGING_MEMORY: embassy_sync::lazy_lock::LazyLock<ExternalRAM> =
         embassy_sync::lazy_lock::LazyLock::new(|| ExternalRAM::new(&EMULATED_DMA_MAPPING));

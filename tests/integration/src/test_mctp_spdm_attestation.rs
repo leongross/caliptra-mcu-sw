@@ -30,7 +30,8 @@ pub(crate) mod test {
     use std::time::{Duration, Instant};
 
     const ATTESTATION_EVIDENCE_READY: &str = "ATTESTATION_EVIDENCE_READY";
-    const MCI_BASE_AXI_ADDRESS: u64 = 0xA800_0000;
+    const MCI_BASE_AXI_ADDRESS: u64 =
+        caliptra_mcu_config_emulator::EMULATOR_CALIPTRA_AXI_MCI_OFFSET;
 
     /// Emitted by the MCU ROM when it re-enters after the firmware device
     /// self-activates the staged image. Proves the hitless update was applied

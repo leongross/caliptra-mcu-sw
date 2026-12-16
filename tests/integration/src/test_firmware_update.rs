@@ -28,9 +28,10 @@ mod test {
     use std::process::Command;
     use zerocopy::transmute;
 
-    const MCI_BASE_AXI_ADDRESS: u64 = 0xA800_0000;
-    const MCU_MBOX_SRAM1_OFFSET: u64 = 0x80_0000;
-    const MCU_SRAM_OFFSET: u64 = 0xc0_0000;
+    const MCI_BASE_AXI_ADDRESS: u64 =
+        caliptra_mcu_config_emulator::EMULATOR_CALIPTRA_AXI_MCI_OFFSET;
+    const MCU_MBOX_SRAM1_OFFSET: u64 = caliptra_mcu_config::MCI_MBOX_1_OFFSET as u64;
+    const MCU_SRAM_OFFSET: u64 = caliptra_mcu_config::MCI_MCU_SRAM_OFFSET as u64;
 
     #[derive(Clone)]
     struct TestOptions {

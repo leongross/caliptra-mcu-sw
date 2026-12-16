@@ -64,10 +64,17 @@ pub const EMULATOR_MEMORY_MAP: McuMemoryMap = McuMemoryMap {
     staging_sram_size: 1024 * 1024,
 };
 
-/// AXI address at which the emulated Caliptra reaches MCI. The emulator's AXI
-/// simulation uses FPGA-like addresses, so this differs from
+/// AXI address at which the DMA engines of the emulated Caliptra and MCU reach MCI.
+/// The emulator's AXI simulation uses FPGA-like addresses, so this differs from
 /// `EMULATOR_MEMORY_MAP.mci_offset`, where the MCU sees MCI.
 pub const EMULATOR_CALIPTRA_AXI_MCI_OFFSET: u64 = 0xa800_0000;
+
+/// AXI address at which the emulated Caliptra reaches the external staging SRAM,
+/// which the MCU sees at `EMULATOR_MEMORY_MAP.staging_sram_offset`.
+pub const EMULATOR_CALIPTRA_AXI_STAGING_SRAM_OFFSET: u64 = 0x8000_0000;
+
+/// Address of the DOT flash that the emulator's MCU root bus keeps across MCU resets.
+pub const EMULATOR_DOT_FLASH_OFFSET: u32 = 0x8100_0000;
 
 const ACTIVE_I3C: u8 = if cfg!(feature = "active-i3c1") { 1 } else { 0 };
 

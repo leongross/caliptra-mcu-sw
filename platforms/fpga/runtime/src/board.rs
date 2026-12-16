@@ -883,8 +883,7 @@ pub unsafe fn main() {
         board_kernel,
         caliptra_mcu_capsules_runtime::mbox_sram::DRIVER_NUM_MCU_MBOX1_SRAM,
         core::slice::from_raw_parts_mut(
-            (MCU_MEMORY_MAP.mci_offset + caliptra_mcu_mbox_driver::MCU_MBOX1_SRAM_OFFSET)
-                as *mut u32,
+            (MCU_MEMORY_MAP.mci_offset + caliptra_mcu_config::MCI_MBOX_1_OFFSET) as *mut u32,
             4 * 1024, // Allocate 4KB
         ),
         mux_alarm,
@@ -961,7 +960,8 @@ pub unsafe fn main() {
             caliptra_mcu_capsules_runtime::system::System<'static, FpgaExiter>
         ));
 
-    const CALIPTRA_SRAM_AXI_BASE: u32 = 0xA8C0_0000;
+    const CALIPTRA_SRAM_AXI_BASE: u32 = caliptra_mcu_config_fpga::FPGA_MEMORY_MAP.mci_offset
+        + caliptra_mcu_config::MCI_MCU_SRAM_OFFSET;
     // Exclude the persistent storage reservation (_sstorage.._estorage) at the end
     // of SRAM so DMA cannot read or write kernel-only storage.
     // When built outside the firmware-bundler (e.g. cargo check), _sstorage ==

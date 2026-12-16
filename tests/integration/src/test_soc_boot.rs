@@ -25,10 +25,10 @@ mod test {
     use std::path::PathBuf;
     use zerocopy::{transmute, IntoBytes};
 
-    // Set an arbitrary MCI base address
-    const MCI_BASE_AXI_ADDRESS: u64 = 0xA800_0000;
+    const MCI_BASE_AXI_ADDRESS: u64 =
+        caliptra_mcu_config_emulator::EMULATOR_CALIPTRA_AXI_MCI_OFFSET;
 
-    const MCU_MBOX_SRAM1_OFFSET: u64 = 0x80_0000;
+    const MCU_MBOX_SRAM1_OFFSET: u64 = caliptra_mcu_config::MCI_MBOX_1_OFFSET as u64;
 
     #[derive(Clone)]
     struct TestOptions {

@@ -195,11 +195,12 @@ pub mod test {
             sleep_emulator_ticks(5_000_000);
 
             // Set PROD_DBG_UNLOCK_REQ bit (bit 1 = 0x2) in SsDbgManufServiceRegReq register.
-            // SoC IFC registers are at caliptra_mmio + 0x3_0000, and
+            // SoC IFC registers are at caliptra_mmio + CALIPTRA_SOC_IFC_OFFSET, and
             // ss_dbg_manuf_service_reg_req is at offset 0x5c0 within the SoC register block.
             unsafe {
-                let soc_base = (caliptra_mmio_ptr as *mut u32).offset(0x3_0000 / 4);
-                let dbg_manuf_req = soc_base.offset(0x5c0 / 4);
+                let soc_base = (caliptra_mmio_ptr as *mut u32)
+                    .add(caliptra_mcu_config::CALIPTRA_SOC_IFC_OFFSET as usize / 4);
+                let dbg_manuf_req = soc_base.add(0x5c0 / 4);
                 std::ptr::write_volatile(dbg_manuf_req, 0x2);
             }
 

@@ -6,8 +6,11 @@ use std::rc::Rc;
 use crate::McuMailbox0Internal;
 use caliptra_emu_bus::{ActionHandle, Clock, Ram, ReadWriteRegister, Timer};
 use caliptra_emu_cpu::Irq;
-use caliptra_mcu_config_emulator::EMULATOR_MEMORY_MAP;
-use caliptra_mcu_emulator_consts::{RAM_ORG, RAM_SIZE};
+use caliptra_mcu_config::{MCI_MBOX_0_OFFSET, MCI_MBOX_1_OFFSET};
+use caliptra_mcu_config_emulator::{EMULATOR_CALIPTRA_AXI_MCI_OFFSET, EMULATOR_MEMORY_MAP};
+use caliptra_mcu_emulator_consts::{
+    MCU_MAILBOX0_SRAM_SIZE, MCU_MAILBOX1_SRAM_SIZE, RAM_ORG, RAM_SIZE,
+};
 use caliptra_mcu_emulator_registers_generated::axicdma::{AxicdmaGenerated, AxicdmaPeripheral};
 use caliptra_mcu_registers_generated::axicdma::bits::{
     AxicdmaBytesToTransfer, AxicdmaControl, AxicdmaStatus,
@@ -44,11 +47,11 @@ const EXTERNAL_SRAM_START_ADDR: u64 = EMULATOR_MEMORY_MAP.staging_sram_offset as
 const EXTERNAL_SRAM_END_ADDR: u64 =
     (EMULATOR_MEMORY_MAP.staging_sram_offset + EMULATOR_MEMORY_MAP.staging_sram_size) as u64;
 
-const MCU_MBOX0_SRAM_START_ADDR: u64 = 0xA840_0000;
-const MCU_MBOX0_SRAM_END_ADDR: u64 = 0xA860_0000;
+const MCU_MBOX0_SRAM_START_ADDR: u64 = EMULATOR_CALIPTRA_AXI_MCI_OFFSET + MCI_MBOX_0_OFFSET as u64;
+const MCU_MBOX0_SRAM_END_ADDR: u64 = MCU_MBOX0_SRAM_START_ADDR + MCU_MAILBOX0_SRAM_SIZE as u64;
 
-const MCU_MBOX1_SRAM_START_ADDR: u64 = 0xA880_0000;
-const MCU_MBOX1_SRAM_END_ADDR: u64 = 0xA8A0_0000;
+const MCU_MBOX1_SRAM_START_ADDR: u64 = EMULATOR_CALIPTRA_AXI_MCI_OFFSET + MCI_MBOX_1_OFFSET as u64;
+const MCU_MBOX1_SRAM_END_ADDR: u64 = MCU_MBOX1_SRAM_START_ADDR + MCU_MAILBOX1_SRAM_SIZE as u64;
 
 pub struct AxiCDMA {
     // Register emulation

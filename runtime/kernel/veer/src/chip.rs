@@ -87,7 +87,7 @@ impl<'a> VeeRDefaultPeripherals<'a> {
             lifecycle,
             mcu_mbox0: caliptra_mcu_mbox_driver::McuMailbox::new(
                 mci_regs,
-                memory_map.mci_offset + caliptra_mcu_mbox_driver::MCU_MBOX0_SRAM_OFFSET,
+                memory_map.mci_offset + caliptra_mcu_config::MCI_MBOX_0_OFFSET,
                 alarm,
             ),
             additional_interrupt_handler,

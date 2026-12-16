@@ -4,7 +4,9 @@ use caliptra_emu_bus::Bus;
 use caliptra_emu_types::RvSize;
 use caliptra_mcu_emulator_periph::LpcipUsbPhyError;
 use caliptra_mcu_hw_model::{InitParams, McuHwModel, ModelEmulated};
-use caliptra_mcu_registers_generated::usb_dev0_mem::USB_DEV0_MEM_ADDR;
+use caliptra_mcu_registers_generated::{
+    usb_combo::USB_COMBO_ADDR, usb_dev0_mem::USB_DEV0_MEM_ADDR,
+};
 
 fn branch(rs1: u32, rs2: u32, offset: i32, not_equal: bool) -> u32 {
     assert!((-4096..4096).contains(&offset) && offset % 2 == 0);
@@ -82,7 +84,7 @@ fn phy_init_rom(expected_vendor_low: u8) -> Vec<u8> {
             program.push(0); // Identity/scratch mismatch branches to failure.
         }
     }
-    load_immediate(&mut program, 1, 0x2000_0000);
+    load_immediate(&mut program, 1, USB_COMBO_ADDR);
     load_immediate(&mut program, 2, (1 << 16) | (1 << 7));
     program.push(0x0020_a023); // DCON | DEV_EN, only after successful PHY init
     program.extend([

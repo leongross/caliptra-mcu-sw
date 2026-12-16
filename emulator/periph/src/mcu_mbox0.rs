@@ -547,15 +547,17 @@ mod tests {
     use caliptra_emu_bus::{Bus, Clock};
     use caliptra_emu_cpu::Pic;
     use caliptra_emu_types::RvSize;
+    use caliptra_mcu_config::MCI_MBOX_0_OFFSET;
     use caliptra_mcu_emulator_registers_generated::root_bus::AutoRootBus;
     use caliptra_mcu_registers_generated::mci::bits::{
         MboxCmdStatus, MboxExecute, MboxTargetStatus, Notif0IntrEnT, Notif0IntrT,
     };
+    use caliptra_mcu_registers_generated::mci::MCI_TOP_ADDR;
 
-    const MCI_BASE_ADDR: u32 = 0x2100_0000;
+    const MCI_BASE_ADDR: u32 = MCI_TOP_ADDR;
     const NOTIF0_INTR_EN_OFFSET: u32 = 0x100c;
     const NOTIF0_INTERNAL_INTR_R_OFFSET: u32 = 0x1024;
-    const MCU_MAILBOX0_CSR_BASE_OFFSET: u32 = 0x40_0000;
+    const MCU_MAILBOX0_CSR_BASE_OFFSET: u32 = MCI_MBOX_0_OFFSET;
     const MCU_MAILBOX0_SRAM_OFFSET: u32 = MCU_MAILBOX0_CSR_BASE_OFFSET;
     const MBOX_LOCK_OFFSET: u32 = MCU_MAILBOX0_CSR_BASE_OFFSET + 0x20_0000;
     const MBOX_USER_OFFSET: u32 = MCU_MAILBOX0_CSR_BASE_OFFSET + 0x20_0004;

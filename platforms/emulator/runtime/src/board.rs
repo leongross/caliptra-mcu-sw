@@ -565,7 +565,7 @@ pub unsafe fn main() {
     // kernel-only; Runtime userspace reaches it through a bounded flash syscall.
     #[cfg(any(feature = "dot-mci-mailbox", feature = "dot-spdm-vdm"))]
     platform_regions.push(PlatformRegion {
-        start_addr: 0x8100_0000 as *const u8,
+        start_addr: caliptra_mcu_config_emulator::EMULATOR_DOT_FLASH_OFFSET as *const u8,
         size: caliptra_mcu_config::DOT_BLOB_STORE_SIZE,
         is_mmio: true,
         user_accessible: false,
@@ -735,8 +735,7 @@ pub unsafe fn main() {
         board_kernel,
         caliptra_mcu_capsules_runtime::mbox_sram::DRIVER_NUM_MCU_MBOX1_SRAM,
         core::slice::from_raw_parts_mut(
-            (MCU_MEMORY_MAP.mci_offset + caliptra_mcu_mbox_driver::MCU_MBOX1_SRAM_OFFSET)
-                as *mut u32,
+            (MCU_MEMORY_MAP.mci_offset + caliptra_mcu_config::MCI_MBOX_1_OFFSET) as *mut u32,
             1024 * 1024, // Allocate 1MB
         ),
         mux_alarm,
@@ -959,7 +958,7 @@ pub unsafe fn main() {
     // SAFETY: the emulator root bus maps this exact 4 KiB range as dedicated
     // DOT storage, and MemoryFlash takes its sole mutable kernel reference.
     let dot_blob_memory = core::slice::from_raw_parts_mut(
-        0x8100_0000 as *mut u8,
+        caliptra_mcu_config_emulator::EMULATOR_DOT_FLASH_OFFSET as *mut u8,
         caliptra_mcu_config::DOT_BLOB_STORE_SIZE,
     );
     #[cfg(any(feature = "dot-mci-mailbox", feature = "dot-spdm-vdm"))]
@@ -989,7 +988,9 @@ pub unsafe fn main() {
         true
     );
 
-    const CALIPTRA_SRAM_AXI_BASE: u32 = 0xA8C0_0000;
+    const CALIPTRA_SRAM_AXI_BASE: u32 =
+        caliptra_mcu_config_emulator::EMULATOR_CALIPTRA_AXI_MCI_OFFSET as u32
+            + caliptra_mcu_config::MCI_MCU_SRAM_OFFSET;
     // Exclude the persistent storage reservation (_sstorage.._estorage) at the end
     // of SRAM so DMA cannot read or write kernel-only storage.
     // When built outside the firmware-bundler (e.g. cargo check), _sstorage ==

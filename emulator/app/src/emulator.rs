@@ -27,7 +27,9 @@ use caliptra_image_types::FwVerificationPqcKeyType;
 use caliptra_mcu_config_emulator::DEFAULT_MCU_MBOX_AXI_PAUSER;
 use caliptra_mcu_emulator_bmc::Bmc;
 use caliptra_mcu_emulator_caliptra::BytesOrPath;
-use caliptra_mcu_emulator_caliptra::{start_caliptra, StartCaliptraArgs};
+use caliptra_mcu_emulator_caliptra::{
+    start_caliptra, StartCaliptraArgs, CALIPTRA_MBOX_ADDR, CALIPTRA_SOC_IFC_ADDR,
+};
 use caliptra_mcu_emulator_consts::{DEFAULT_CPU_ARGS, NETWORK_CPU_ARGS, RAM_ORG, ROM_SIZE};
 #[allow(unused_imports)]
 use caliptra_mcu_emulator_periph::MciMailboxRequester;
@@ -459,7 +461,6 @@ pub struct Emulator {
     /// Caliptra CPU is held until MCU ROM writes CPTRA_BOOT_GO
     pub cptra_boot_go: Rc<Cell<bool>>,
     mci_regs: Rc<RefCell<caliptra_emu_periph::mci::MciRegs>>,
-    soc_offset: u32,
     caliptra_firmware: Option<Vec<u8>>,
     test_reset_rx: Option<Receiver<TestResetCmd>>,
     pending_hitless_update: Option<PendingHitlessUpdate>,
@@ -613,7 +614,7 @@ impl Emulator {
             rom_buffer.len(),
         );
 
-        let mcu_firmware = read_binary(&cli.firmware, 0x4000_0000)?;
+        let mcu_firmware = read_binary(&cli.firmware, RAM_ORG)?;
 
         let clock = Rc::new(Clock::new());
 
@@ -1072,7 +1073,7 @@ impl Emulator {
             mcu_mailbox0.as_external(MciMailboxRequester::SocAgent(DEFAULT_MCU_MBOX_AXI_PAUSER));
         let soc_ifc = unsafe {
             caliptra_registers::soc_ifc::RegisterBlock::new_with_mmio(
-                cli.soc_offset.unwrap_or(0x3003_0000) as *mut u32,
+                CALIPTRA_SOC_IFC_ADDR as *mut u32,
                 BusMmio::new(
                     caliptra_cpu
                         .bus
@@ -1441,7 +1442,6 @@ impl Emulator {
             mci_regs,
             state,
         );
-        emulator.soc_offset = cli.soc_offset.unwrap_or(0x3003_0000);
         if test_reset_rx.is_some() {
             emulator.caliptra_firmware = Some(read_binary(&cli.caliptra_firmware, RAM_ORG)?);
         }
@@ -1528,7 +1528,6 @@ impl Emulator {
             usbip_error: None,
             cptra_boot_go,
             mci_regs,
-            soc_offset: 0x3003_0000,
             caliptra_firmware: None,
             test_reset_rx: None,
             pending_hitless_update: None,
@@ -1576,7 +1575,7 @@ impl Emulator {
 
                 let mbox = unsafe {
                     caliptra_registers::mbox::RegisterBlock::new_with_mmio(
-                        0x3002_0000 as *mut u32,
+                        CALIPTRA_MBOX_ADDR as *mut u32,
                         BusMmio::new(
                             self.caliptra_cpu
                                 .bus
@@ -1632,7 +1631,7 @@ impl Emulator {
             PendingHitlessUpdate::WaitingCaliptraFwLoad(ack) => {
                 let mbox = unsafe {
                     caliptra_registers::mbox::RegisterBlock::new_with_mmio(
-                        0x3002_0000 as *mut u32,
+                        CALIPTRA_MBOX_ADDR as *mut u32,
                         BusMmio::new(
                             self.caliptra_cpu
                                 .bus
@@ -1649,7 +1648,7 @@ impl Emulator {
                 if !status.cmd_complete() {
                     let soc_ifc = unsafe {
                         caliptra_registers::soc_ifc::RegisterBlock::new_with_mmio(
-                            self.soc_offset as *mut u32,
+                            CALIPTRA_SOC_IFC_ADDR as *mut u32,
                             BusMmio::new(
                                 self.caliptra_cpu
                                     .bus
@@ -1676,7 +1675,7 @@ impl Emulator {
                 const RT_READY_FOR_COMMANDS: u32 = 0x600;
                 let soc_ifc = unsafe {
                     caliptra_registers::soc_ifc::RegisterBlock::new_with_mmio(
-                        self.soc_offset as *mut u32,
+                        CALIPTRA_SOC_IFC_ADDR as *mut u32,
                         BusMmio::new(
                             self.caliptra_cpu
                                 .bus
@@ -1698,7 +1697,7 @@ impl Emulator {
                 // before jumping back into MCU runtime.
                 let mbox = unsafe {
                     caliptra_registers::mbox::RegisterBlock::new_with_mmio(
-                        0x3002_0000 as *mut u32,
+                        CALIPTRA_MBOX_ADDR as *mut u32,
                         BusMmio::new(
                             self.caliptra_cpu
                                 .bus

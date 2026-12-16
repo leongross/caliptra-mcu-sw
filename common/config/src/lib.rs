@@ -130,6 +130,20 @@ impl Default for McuMemoryMap {
     }
 }
 
+/// Offsets of the blocks inside MCI, relative to the address at which a platform
+/// maps MCI. They are fixed by the hardware, see `mci_top.rdl` in caliptra-ss.
+pub const MCI_TRACE_BUFFER_OFFSET: u32 = 0x1_0000;
+pub const MCI_MBOX_0_OFFSET: u32 = 0x40_0000;
+pub const MCI_MBOX_1_OFFSET: u32 = 0x80_0000;
+pub const MCI_MCU_SRAM_OFFSET: u32 = 0xc0_0000;
+/// Size of the SRAM window of each MCU mailbox. The mailbox registers follow it.
+pub const MCI_MBOX_SRAM_SIZE: u32 = 0x20_0000;
+
+/// Offsets of the SoC-facing blocks inside Caliptra core, relative to the address
+/// at which a platform maps Caliptra.
+pub const CALIPTRA_MBOX_OFFSET: u32 = 0x2_0000;
+pub const CALIPTRA_SOC_IFC_OFFSET: u32 = 0x3_0000;
+
 /// Configures other parameters that are expected to be strapped or hardcoded for a platform.
 /// These are the defaults that can be overridden and provided to the ROM and runtime builds.
 #[repr(C)]

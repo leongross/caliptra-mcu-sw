@@ -18,9 +18,10 @@ use caliptra_emu_bus::{Bus, BusError, Clock, Ram, Rom};
 use caliptra_emu_bus::{Device, Event, EventData};
 use caliptra_emu_cpu::{Irq, Pic, PicMmioRegisters};
 use caliptra_emu_types::{RvAddr, RvData, RvSize};
+use caliptra_mcu_config_emulator::{EMULATOR_DOT_FLASH_OFFSET, EMULATOR_MEMORY_MAP};
 use caliptra_mcu_emulator_consts::{
     DOT_FLASH_SIZE, EXTERNAL_TEST_SRAM_SIZE, MCU_MAILBOX0_SRAM_SIZE, MCU_MAILBOX1_SRAM_SIZE,
-    RAM_SIZE, ROM_DEDICATED_RAM_ORG, ROM_DEDICATED_RAM_SIZE,
+    RAM_ORG, RAM_SIZE, ROM_DEDICATED_RAM_ORG, ROM_DEDICATED_RAM_SIZE, ROM_SIZE,
 };
 use std::{
     cell::RefCell,
@@ -54,22 +55,22 @@ impl Default for McuRootBusOffsets {
     fn default() -> Self {
         Self {
             rom_offset: 0,
-            rom_size: 64 * 1024,
+            rom_size: ROM_SIZE,
             uart_offset: 0x1000_1000,
             uart_size: 0x100,
             ctrl_offset: 0x1000_2000,
             ctrl_size: 0x4,
-            ram_offset: 0x4000_0000,
+            ram_offset: RAM_ORG,
             ram_size: RAM_SIZE,
             rom_dedicated_ram_offset: ROM_DEDICATED_RAM_ORG,
             rom_dedicated_ram_size: ROM_DEDICATED_RAM_SIZE,
-            pic_offset: 0x6000_0000,
+            pic_offset: EMULATOR_MEMORY_MAP.pic_offset,
             external_test_sram_offset: 0x8000_0000,
             external_test_sram_size: EXTERNAL_TEST_SRAM_SIZE,
-            dot_flash_offset: 0x8100_0000,
+            dot_flash_offset: EMULATOR_DOT_FLASH_OFFSET,
             dot_flash_size: DOT_FLASH_SIZE,
-            staging_sram_offset: 0xb00c_0000,
-            staging_sram_size: 1024 * 1024,
+            staging_sram_offset: EMULATOR_MEMORY_MAP.staging_sram_offset,
+            staging_sram_size: EMULATOR_MEMORY_MAP.staging_sram_size,
         }
     }
 }

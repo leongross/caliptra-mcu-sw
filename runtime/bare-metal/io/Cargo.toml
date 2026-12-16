@@ -6,5 +6,9 @@ version.workspace = true
 authors.workspace = true
 edition.workspace = true
 
+[dependencies]
+caliptra-mcu-config-emulator.workspace = true
+caliptra-mcu-config-fpga = { workspace = true, optional = true }
+
 [features]
-fpga = []
+fpga = ["dep:caliptra-mcu-config-fpga"]

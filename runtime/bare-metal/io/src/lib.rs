@@ -57,19 +57,15 @@ mod emulator {
 }
 
 #[cfg(feature = "fpga")]
+use caliptra_mcu_config_fpga::FPGA_MEMORY_MAP as MEMORY_MAP;
+#[cfg(feature = "fpga")]
 pub use fpga::{exit, print, println};
-#[cfg(feature = "fpga")]
-pub const OTP_OFFSET: u32 = 0xa406_0000;
-#[cfg(feature = "fpga")]
-pub const LC_OFFSET: u32 = 0xa404_0000;
-#[cfg(feature = "fpga")]
-pub const MCI_OFFSET: u32 = 0xa800_0000;
 
 #[cfg(not(feature = "fpga"))]
+use caliptra_mcu_config_emulator::EMULATOR_MEMORY_MAP as MEMORY_MAP;
+#[cfg(not(feature = "fpga"))]
 pub use emulator::{exit, print, println};
-#[cfg(not(feature = "fpga"))]
-pub const OTP_OFFSET: u32 = 0x7000_0000;
-#[cfg(not(feature = "fpga"))]
-pub const LC_OFFSET: u32 = 0x7000_0400;
-#[cfg(not(feature = "fpga"))]
-pub const MCI_OFFSET: u32 = 0x6000_0000;
+
+pub const OTP_OFFSET: u32 = MEMORY_MAP.otp_offset;
+pub const LC_OFFSET: u32 = MEMORY_MAP.lc_offset;
+pub const MCI_OFFSET: u32 = MEMORY_MAP.mci_offset;

@@ -4,6 +4,9 @@ use caliptra_emu_bus::Bus;
 use caliptra_emu_types::RvSize;
 use caliptra_mcu_emulator_periph::{LpcipUsbError, LpcipUsbSpeed};
 use caliptra_mcu_hw_model::{InitParams, McuHwModel, ModelEmulated};
+use caliptra_mcu_registers_generated::{
+    usb_combo::USB_COMBO_ADDR, usb_dev0_mem::USB_DEV0_MEM_ADDR,
+};
 use std::sync::OnceLock;
 
 const LIMIT: usize = 500_000;
@@ -53,7 +56,7 @@ fn connected(model: &mut ModelEmulated) {
             assert_eq!(
                 model
                     .mcu_bus_for_test()
-                    .read(RvSize::Word, 0x2000_0000)
+                    .read(RvSize::Word, USB_COMBO_ADDR)
                     .unwrap()
                     & (1 << 9),
                 1 << 9
@@ -276,7 +279,7 @@ fn test_lpcip_shared_driver_leaves_hardware_owned_ocp_setup_untouched() {
     assert_eq!(
         model
             .mcu_bus_for_test()
-            .read(RvSize::Word, 0x2000_0020)
+            .read(RvSize::Word, USB_COMBO_ADDR + 0x20)
             .unwrap()
             & 3,
         0
@@ -287,7 +290,7 @@ fn test_lpcip_shared_driver_leaves_hardware_owned_ocp_setup_untouched() {
         .map(|index| {
             model
                 .mcu_bus_for_test()
-                .read(RvSize::Word, 0x3000_0000 + index * 4)
+                .read(RvSize::Word, USB_DEV0_MEM_ADDR + index * 4)
                 .unwrap()
         })
         .collect();
@@ -296,7 +299,7 @@ fn test_lpcip_shared_driver_leaves_hardware_owned_ocp_setup_untouched() {
         assert_ne!(
             model
                 .mcu_bus_for_test()
-                .read(RvSize::Word, 0x2000_0000)
+                .read(RvSize::Word, USB_COMBO_ADDR)
                 .unwrap()
                 & (1 << 8),
             0,
@@ -305,7 +308,7 @@ fn test_lpcip_shared_driver_leaves_hardware_owned_ocp_setup_untouched() {
         assert_eq!(
             model
                 .mcu_bus_for_test()
-                .read(RvSize::Word, 0x2000_0020)
+                .read(RvSize::Word, USB_COMBO_ADDR + 0x20)
                 .unwrap()
                 & 3,
             0
@@ -314,7 +317,7 @@ fn test_lpcip_shared_driver_leaves_hardware_owned_ocp_setup_untouched() {
             .map(|index| {
                 model
                     .mcu_bus_for_test()
-                    .read(RvSize::Word, 0x3000_0000 + index * 4)
+                    .read(RvSize::Word, USB_DEV0_MEM_ADDR + index * 4)
                     .unwrap()
             })
             .collect();
@@ -374,7 +377,7 @@ fn test_lpcip_shared_driver_reports_phy_and_vbus_failures_without_connecting() {
         assert_eq!(
             model
                 .mcu_bus_for_test()
-                .read(RvSize::Word, 0x2000_0000)
+                .read(RvSize::Word, USB_COMBO_ADDR)
                 .unwrap()
                 & (1 << 9),
             1 << 9

@@ -21,6 +21,7 @@ use caliptra_emu_periph::{
     Mci, ReadyForFwCb, SocToCaliptraBus, TbServicesCb, UploadUpdateFwCb,
 };
 use caliptra_hw_model_types::DEFAULT_UDS_SEED;
+use caliptra_mcu_config::{CALIPTRA_MBOX_OFFSET, CALIPTRA_SOC_IFC_OFFSET};
 use std::cell::Cell;
 use std::io::{self, ErrorKind, Write};
 use std::path::PathBuf;
@@ -32,6 +33,13 @@ use tock_registers::registers::InMemoryRegister;
 
 /// Mailbox user for accessing Caliptra mailbox.
 const MAILBOX_USER: MailboxRequester = MailboxRequester::SocUser(1);
+
+/// Base of Caliptra's SoC-facing registers on the SoC buses that [`start_caliptra`]
+/// returns (`SocToCaliptraBus` in caliptra-emu-periph). caliptra-sw fixes these
+/// addresses; they do not follow a platform memory map.
+pub const CALIPTRA_ADDR: u32 = 0x3000_0000;
+pub const CALIPTRA_MBOX_ADDR: u32 = CALIPTRA_ADDR + CALIPTRA_MBOX_OFFSET;
+pub const CALIPTRA_SOC_IFC_ADDR: u32 = CALIPTRA_ADDR + CALIPTRA_SOC_IFC_OFFSET;
 
 #[derive(Debug)]
 pub enum BytesOrPath {
@@ -198,7 +206,7 @@ pub fn start_caliptra(
     root_bus.soc_reg.set_uds_seed(&DEFAULT_UDS_SEED);
     let soc_ifc = unsafe {
         caliptra_registers::soc_ifc::RegisterBlock::new_with_mmio(
-            0x3003_0000 as *mut u32,
+            CALIPTRA_SOC_IFC_ADDR as *mut u32,
             BusMmio::new(root_bus.soc_to_caliptra_bus(MAILBOX_USER)),
         )
     };
@@ -256,7 +264,7 @@ pub fn start_caliptra(
 pub fn complete_stash_measurements(cpu: &mut Cpu<CaliptraRootBus>) {
     let soc_ifc = unsafe {
         caliptra_registers::soc_ifc::RegisterBlock::new_with_mmio(
-            0x3003_0000 as *mut u32,
+            CALIPTRA_SOC_IFC_ADDR as *mut u32,
             BusMmio::new(cpu.bus.soc_to_caliptra_bus(MAILBOX_USER)),
         )
     };
@@ -319,13 +327,13 @@ mod tests {
         let (mut cpu, soc_bus, _, _) = start_caliptra(StartCaliptraArgs::default()).unwrap();
         let soc_ifc = unsafe {
             caliptra_registers::soc_ifc::RegisterBlock::new_with_mmio(
-                0x3003_0000 as *mut u32,
+                CALIPTRA_SOC_IFC_ADDR as *mut u32,
                 BusMmio::new(soc_bus),
             )
         };
         let core_ifc = unsafe {
             caliptra_registers::soc_ifc::RegisterBlock::new_with_mmio(
-                0x3003_0000 as *mut u32,
+                CALIPTRA_SOC_IFC_ADDR as *mut u32,
                 BusMmio::new(cpu.bus.soc_to_caliptra_bus(MailboxRequester::Caliptra)),
             )
         };

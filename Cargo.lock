@@ -1001,6 +1001,10 @@ dependencies = [
 [[package]]
 name = "caliptra-mcu-bare-metal-io"
 version = "0.1.0"
+dependencies = [
+ "caliptra-mcu-config-emulator",
+ "caliptra-mcu-config-fpga",
+]
 
 [[package]]
 name = "caliptra-mcu-builder"
@@ -1352,6 +1356,7 @@ dependencies = [
  "caliptra-emu-cpu",
  "caliptra-emu-periph",
  "caliptra-hw-model-types",
+ "caliptra-mcu-config",
  "caliptra-mcu-emulator-consts",
  "caliptra-mcu-hw-revision",
  "caliptra-registers",
@@ -1383,6 +1388,7 @@ name = "caliptra-mcu-emulator-consts"
 version = "0.1.0"
 dependencies = [
  "caliptra-emu-cpu",
+ "caliptra-mcu-config-emulator",
  "caliptra-mcu-network-config",
 ]
 

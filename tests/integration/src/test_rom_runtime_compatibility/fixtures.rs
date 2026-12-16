@@ -551,7 +551,7 @@ fn prepare_inputs() -> Result<()> {
                         (0..2u32)
                             .map(|index| ImageCfg {
                                 path: shared.join(format!("soc-image-{}.bin", 4096 + index)),
-                                load_addr: 0xa880_0000 + u64::from(index) * 512,
+                                load_addr: u64::from(SOC_MAILBOX1_BASE) + u64::from(index) * 512,
                                 image_id: 4096 + index,
                                 component_id: 4096 + index,
                                 exec_bit: 5 + index,

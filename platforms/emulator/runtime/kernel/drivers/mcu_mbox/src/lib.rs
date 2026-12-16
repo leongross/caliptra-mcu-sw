@@ -13,9 +13,6 @@ use kernel::utilities::cells::{OptionalCell, TakeCell};
 use kernel::utilities::registers::interfaces::{ReadWriteable, Readable, Writeable};
 use kernel::{debug, ErrorCode};
 
-pub const MCU_MBOX0_SRAM_OFFSET: u32 = 0x40_0000;
-pub const MCU_MBOX1_SRAM_OFFSET: u32 = 0x80_0000;
-
 #[derive(Copy, Clone, Debug, PartialEq)]
 enum McuMboxState {
     Idle,

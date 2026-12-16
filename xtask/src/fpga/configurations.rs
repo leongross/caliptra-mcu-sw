@@ -214,7 +214,7 @@ impl<'a> ActionHandler<'a> for Subsystem {
             Some(vec![ImageCfg {
                 path: "mcu".into(),
                 load_addr: 0x0,
-                staging_addr: 0xB00C0000,
+                staging_addr: caliptra_mcu_config_fpga::FPGA_MEMORY_MAP.staging_sram_offset as u64,
                 image_id: 2,
                 exec_bit: 2,
                 component_id: 2,
